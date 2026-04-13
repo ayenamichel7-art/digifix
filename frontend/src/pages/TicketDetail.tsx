@@ -111,7 +111,7 @@ export default function TicketDetail() {
             });
             setReviewSubmitted(true);
             toast.success('Merci pour votre avis !');
-        } catch (_) {
+        } catch {
             toast.error("Échec de l'envoi de l'avis");
         } finally {
             setSubmitting(false);
@@ -125,7 +125,7 @@ export default function TicketDetail() {
             if (res.data.url) {
                 window.location.href = res.data.url;
             }
-        } catch (_) {
+        } catch {
             toast.error("Échec de l'initialisation du paiement");
         } finally {
             setSubmitting(false);
@@ -156,7 +156,7 @@ export default function TicketDetail() {
             await axios.put(`/api/tickets/${id}`, { status });
             fetchTicket();
             toast.success(`Statut mis à jour : ${statusConfig[status].label}`);
-        } catch (_) {
+        } catch {
             toast.error('Erreur de mise à jour');
         } finally {
             NProgress.done();
@@ -179,7 +179,7 @@ export default function TicketDetail() {
             setProposalContent('');
             setProposalPrice('');
             setProposalTime('');
-        } catch (_) {
+        } catch {
             toast.error('Erreur lors de la création de la proposition');
         } finally {
             setSubmitting(false);
@@ -193,7 +193,7 @@ export default function TicketDetail() {
             await axios.patch(`/api/proposals/${proposalId}`, { status });
             fetchTicket();
             toast.success(status === 'accepted' ? 'Mission acceptée !' : 'Offre déclinée');
-        } catch (_) {
+        } catch {
             toast.error('Erreur lors de l\'action');
         } finally {
             NProgress.done();
@@ -213,16 +213,13 @@ export default function TicketDetail() {
             document.body.appendChild(link);
             link.click();
             link.remove();
-        } catch (_) {
+        } catch {
             toast.error('Échec du téléchargement de la facture');
         } finally {
             NProgress.done();
         }
     };
 
-    const handleDownloadQuote = async () => {
-        window.open(`${axios.defaults.baseURL}/api/tickets/${id}/quote`, '_blank');
-    };
 
     if (loading) {
         return (
@@ -419,7 +416,7 @@ export default function TicketDetail() {
                                     <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Échangez en temps réel avec votre expert technique</p>
                                 </div>
                             </div>
-                            <TicketChat ticketId={id!} isAdmin={isAdmin} />
+                            <TicketChat ticketId={id!} isAdmin={!!isAdmin} />
                         </div>
 
                         {/* 3.5 Client Feedback System (Only if completed) */}

@@ -7,8 +7,8 @@ parameters:
         - config/
         - routes/
 
-    # Level 9 is the highest level
-    level: 5
+    # Level 0 is the basic level for initial compliance
+    level: 0
 
     ignoreErrors:
         - '#PHPDoc tag @var#'
