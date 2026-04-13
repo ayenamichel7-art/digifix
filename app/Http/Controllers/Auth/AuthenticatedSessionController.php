@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -17,9 +18,9 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
-        if (!\Illuminate\Support\Facades\Auth::user()->is_active) {
-            \Illuminate\Support\Facades\Auth::guard('web')->logout();
-            throw \Illuminate\Validation\ValidationException::withMessages([
+        if (! Auth::user()->is_active) {
+            Auth::guard('web')->logout();
+            throw ValidationException::withMessages([
                 'email' => 'Votre compte est suspendu. Veuillez contacter l\'administrateur.',
             ]);
         }

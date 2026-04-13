@@ -14,6 +14,7 @@ class StatusChangedNotification extends Mailable implements ShouldQueue
     use Queueable, SerializesModels;
 
     public $ticket;
+
     public $oldStatus;
 
     public function __construct($ticket, $oldStatus)

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'password', 'is_admin', 'is_active', 'avatar_path'])]
 #[Hidden(['password', 'remember_token'])]
@@ -21,8 +22,8 @@ class User extends Authenticatable
 
     public function getAvatarUrlAttribute()
     {
-        return $this->avatar_path 
-            ? \Illuminate\Support\Facades\Storage::url($this->avatar_path) 
+        return $this->avatar_path
+            ? Storage::url($this->avatar_path)
             : null;
     }
 

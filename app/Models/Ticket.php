@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Ticket extends Model
 {
@@ -13,8 +14,8 @@ class Ticket extends Model
 
     protected static function booted()
     {
-        static::saved(fn () => \Illuminate\Support\Facades\Cache::forget('admin.dashboard.stats'));
-        static::deleted(fn () => \Illuminate\Support\Facades\Cache::forget('admin.dashboard.stats'));
+        static::saved(fn () => Cache::forget('admin.dashboard.stats'));
+        static::deleted(fn () => Cache::forget('admin.dashboard.stats'));
     }
 
     public function user()

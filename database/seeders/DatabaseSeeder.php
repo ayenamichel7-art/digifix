@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         // Ne pas exécuter ces seeders de test en production
         if (app()->environment('production')) {
             $this->command->warn('Le seeding des comptes a été ignoré en production pour des raisons de sécurité.');
+
             return;
         }
         $this->call(CategorySeeder::class);

@@ -1,13 +1,14 @@
 <?php
 
+use App\Events\SystemAlert;
+use App\Http\Middleware\CheckActiveUser;
 use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\IsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Cache\RateLimiting\Limit;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,31 +24,33 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(prepend: [
             EnsureFrontendRequestsAreStateful::class,
-            \App\Http\Middleware\CheckActiveUser::class,
+            CheckActiveUser::class,
         ]);
 
         $middleware->alias([
             'verified' => EnsureEmailIsVerified::class,
-            'admin' => \App\Http\Middleware\IsAdmin::class,
+            'admin' => IsAdmin::class,
         ]);
 
         // Global API rate limiting
         $middleware->throttleApi('api');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->reportable(function (\Throwable $e) {
+        $exceptions->reportable(function (Throwable $e) {
             // Only alert Admin if it's a server error (500) and not a client error
-            if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
-                if ($e->getStatusCode() < 500) return;
+            if ($e instanceof HttpExceptionInterface) {
+                if ($e->getStatusCode() < 500) {
+                    return;
+                }
             }
 
             try {
-                event(new \App\Events\SystemAlert(
-                    "🚨 Erreur Système Détectée: " . $e->getMessage(),
+                event(new SystemAlert(
+                    '🚨 Erreur Système Détectée: '.$e->getMessage(),
                     'error',
                     ['file' => $e->getFile(), 'line' => $e->getLine()]
                 ));
-            } catch (\Exception $ex) {
+            } catch (Exception $ex) {
                 // Silently fail if broadcasting fails
             }
         });

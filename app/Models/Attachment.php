@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Attachment extends Model
 {
@@ -17,8 +18,8 @@ class Attachment extends Model
 
     public function getFileUrlAttribute()
     {
-        return $this->file_path 
-            ? \Illuminate\Support\Facades\Storage::url($this->file_path)
+        return $this->file_path
+            ? Storage::url($this->file_path)
             : null;
     }
 

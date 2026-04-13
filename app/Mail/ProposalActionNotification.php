@@ -15,6 +15,7 @@ class ProposalActionNotification extends Mailable implements ShouldQueue
     use Queueable, SerializesModels;
 
     public $proposal;
+
     public $status;
 
     /**
@@ -32,6 +33,7 @@ class ProposalActionNotification extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         $action = $this->status === 'accepted' ? 'ACCEPTÉE' : 'REFUSÉE';
+
         return new Envelope(
             subject: "ALERTE: Proposition {$action} pour le Projet #{$this->proposal->ticket_id}",
         );

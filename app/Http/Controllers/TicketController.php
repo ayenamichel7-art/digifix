@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Ticket;
 use App\Http\Requests\StoreTicketRequest;
+use App\Mail\NewTicketNotification;
+use App\Mail\QuoteReadyNotification;
+use App\Mail\StatusChangedNotification;
+use App\Mail\TicketConfirmationNotification;
+use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\TicketConfirmationNotification;
+use Illuminate\Support\Facades\Storage;
 
 class TicketController extends Controller
 {
@@ -63,14 +68,14 @@ class TicketController extends Controller
         try {
             Mail::to(Auth::user()->email)->queue(new TicketConfirmationNotification($ticket));
         } catch (\Exception $e) {
-            \Log::error('Erreur envoi confirmation ticket: ' . $e->getMessage());
+            \Log::error('Erreur envoi confirmation ticket: '.$e->getMessage());
         }
 
         // Notify Admin (queued for performance)
         try {
-            $adminEmails = \App\Models\User::where('is_admin', true)->pluck('email')->toArray();
-            if (!empty($adminEmails)) {
-                Mail::to($adminEmails)->queue(new \App\Mail\NewTicketNotification($ticket->load(['category', 'user'])));
+            $adminEmails = User::where('is_admin', true)->pluck('email')->toArray();
+            if (! empty($adminEmails)) {
+                Mail::to($adminEmails)->queue(new NewTicketNotification($ticket->load(['category', 'user'])));
             }
         } catch (\Exception $e) {
             \Log::error('Could not queue ticket notification email: '.$e->getMessage());
@@ -113,22 +118,22 @@ class TicketController extends Controller
             try {
                 $ticket->load('user');
                 Mail::to($ticket->user->email)->queue(
-                    new \App\Mail\StatusChangedNotification($ticket, $oldStatus)
+                    new StatusChangedNotification($ticket, $oldStatus)
                 );
             } catch (\Exception $e) {
-                \Log::error('Failed to send status change email: ' . $e->getMessage());
+                \Log::error('Failed to send status change email: '.$e->getMessage());
             }
         }
 
         // Notify client when quote price is set for the first time
-        if (isset($validated['estimated_price']) && !$hadPrice && $validated['estimated_price'] > 0) {
+        if (isset($validated['estimated_price']) && ! $hadPrice && $validated['estimated_price'] > 0) {
             try {
                 $ticket->load('user');
                 Mail::to($ticket->user->email)->queue(
-                    new \App\Mail\QuoteReadyNotification($ticket)
+                    new QuoteReadyNotification($ticket)
                 );
             } catch (\Exception $e) {
-                \Log::error('Failed to send quote ready email: ' . $e->getMessage());
+                \Log::error('Failed to send quote ready email: '.$e->getMessage());
             }
         }
 
@@ -144,7 +149,7 @@ class TicketController extends Controller
 
         // Delete physical files
         foreach ($ticket->attachments as $attachment) {
-            \Illuminate\Support\Facades\Storage::delete($attachment->file_path);
+            Storage::delete($attachment->file_path);
         }
 
         $ticket->delete();

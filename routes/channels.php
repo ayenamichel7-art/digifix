@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Ticket;
 use Illuminate\Support\Facades\Broadcast;
 
 Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
@@ -11,6 +12,7 @@ Broadcast::channel('admin-alerts', function ($user) {
 });
 
 Broadcast::channel('ticket.{id}', function ($user, $id) {
-    $ticket = \App\Models\Ticket::find($id);
+    $ticket = Ticket::find($id);
+
     return $user->is_admin || ($ticket && $ticket->user_id === $user->id);
 });

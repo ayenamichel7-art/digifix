@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ProposalActionNotification;
 use App\Models\Proposal;
 use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\ProposalActionNotification;
-use App\Models\User;
 
 class ProposalController extends Controller
 {
@@ -49,11 +48,11 @@ class ProposalController extends Controller
         // Notifier les administrateurs
         try {
             $adminEmails = User::where('is_admin', true)->pluck('email')->toArray();
-            if (!empty($adminEmails)) {
+            if (! empty($adminEmails)) {
                 Mail::to($adminEmails)->queue(new ProposalActionNotification($proposal, $validated['status']));
             }
         } catch (\Exception $e) {
-            \Log::error('Erreur notification admin proposition: ' . $e->getMessage());
+            \Log::error('Erreur notification admin proposition: '.$e->getMessage());
         }
 
         return $proposal;

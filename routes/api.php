@@ -3,10 +3,11 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ProposalController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProposalController;
+use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TicketController;
 use Illuminate\Http\Request;
@@ -50,5 +51,5 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/proposals/{proposal}/checkout', [PaymentController::class, 'createTransaction']);
 
     // Quotes
-    Route::get('/tickets/{id}/quote', [\App\Http\Controllers\QuoteController::class, 'download']);
+    Route::get('/tickets/{id}/quote', [QuoteController::class, 'download']);
 });

@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Ticket;
 use App\Models\Proposal;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -57,7 +56,7 @@ class DashboardController extends Controller
             ->map(function ($ticket) {
                 $acceptedProposal = $ticket->proposals->firstWhere('status', 'accepted');
                 $rejectedProposal = $ticket->proposals->firstWhere('status', 'rejected');
-                
+
                 $quoteStatus = 'pending';
                 if ($acceptedProposal) {
                     $quoteStatus = 'accepted';
@@ -84,23 +83,23 @@ class DashboardController extends Controller
             });
     }
 
-    public function toggleUserStatus(\App\Models\User $user)
+    public function toggleUserStatus(User $user)
     {
         if ($user->id === auth()->id()) {
             return response()->json(['message' => 'Impossible de désactiver votre propre compte.'], 422);
         }
 
-        $user->update(['is_active' => !$user->is_active]);
+        $user->update(['is_active' => ! $user->is_active]);
 
         return response()->json([
             'message' => $user->is_active ? 'Compte activé avec succès.' : 'Compte suspendu avec succès.',
-            'is_active' => $user->is_active
+            'is_active' => $user->is_active,
         ]);
     }
 
     public function users()
     {
-        return \App\Models\User::withCount('tickets')
+        return User::withCount('tickets')
             ->orderBy('created_at', 'desc')
             ->get()
             ->map(function ($user) {
@@ -108,8 +107,8 @@ class DashboardController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
-                    'is_admin' => (bool)$user->is_admin,
-                    'is_active' => (bool)$user->is_active,
+                    'is_admin' => (bool) $user->is_admin,
+                    'is_active' => (bool) $user->is_active,
                     'tickets_count' => $user->tickets_count,
                     'created_at' => $user->created_at->format('d/m/Y'),
                     'avatar_url' => $user->avatar_url,

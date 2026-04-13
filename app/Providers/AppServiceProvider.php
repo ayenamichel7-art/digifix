@@ -6,6 +6,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if (app()->environment('production')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
 
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
@@ -41,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
         // Login Rate Limiting – 5 attempts per minute per IP
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by(
-                $request->input('email') . '|' . $request->ip()
+                $request->input('email').'|'.$request->ip()
             );
         });
 

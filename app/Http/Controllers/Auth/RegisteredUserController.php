@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\WelcomeNotification;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
-use App\Mail\WelcomeNotification;
-use Illuminate\Support\Facades\Mail;
 
 class RegisteredUserController extends Controller
 {
@@ -41,7 +41,7 @@ class RegisteredUserController extends Controller
         try {
             Mail::to($user->email)->queue(new WelcomeNotification($user));
         } catch (\Exception $e) {
-            \Log::error('Erreur envoi email bienvenue: ' . $e->getMessage());
+            \Log::error('Erreur envoi email bienvenue: '.$e->getMessage());
         }
 
         Auth::login($user);
