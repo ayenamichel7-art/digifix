@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: light --default, dark;
+}
+
+@theme {
+  --color-primary: #2563eb;
+  --color-secondary: #4f46e5;
+  --color-accent: #059669;
+  --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  
+  --animate-infinite-scroll: infinite-scroll 40s linear infinite;
+  
+  @keyframes infinite-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  --animate-float: float 8s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+}
+
+.animate-infinite-scroll {
+  animation: var(--animate-infinite-scroll);
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  scroll-behavior: smooth;
+  @apply bg-base-100 text-base-content antialiased;
+}
+
+.text-gradient {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-secondary to-primary;
+  background-size: 200% auto;
+  animation: flow-gradient 8s linear infinite;
+}
+
+.glass {
+  @apply bg-base-100/30 backdrop-blur-xl border border-white/10;
+}
+
+.glass-card {
+  @apply bg-white backdrop-blur-xl border border-slate-200 rounded-[2rem] p-8 transition-all duration-300 shadow-sm shadow-slate-100;
+}
+
+.glass-card:hover {
+  @apply shadow-xl shadow-slate-200 border-primary/20;
+}
+
+.title-massive {
+  @apply text-6xl md:text-8xl font-black tracking-tighter leading-tight;
+}
+
+.btn-premium {
+  @apply rounded-full font-black italic uppercase tracking-widest transition-all duration-300;
+}
+
+.badge-premium {
+  @apply px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest border border-primary/20 bg-primary/10 text-primary backdrop-blur-md;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-base-100;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-primary/20 rounded-full hover:bg-primary/40 transition-colors;
+}
