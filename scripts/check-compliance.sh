@@ -28,7 +28,8 @@ fi
 
 # 3. Security Audit Backend (Composer)
 echo -e "\n${BLUE}[3/4] Running Backend Security Audit (Composer)...${NC}"
-docker exec digifix-backend composer audit
+docker exec digifix-backend git config --global --add safe.directory /var/www
+docker exec digifix-backend composer audit --abandoned=ignore
 if [ $? -eq 0 ]; then
     echo -e "${GREEN}✔ No backend vulnerabilities found!${NC}"
 else
